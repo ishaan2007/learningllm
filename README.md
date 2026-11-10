@@ -67,22 +67,22 @@ The gateway binds to loopback with no client authentication, for local learning.
 Keep it on loopback; shared deployments need authentication and access controls.
 No database is needed for this basic routing example.
 
-## Gateway that picks OpenAI or Claude
+## Gateway that picks OpenAI or Gemini
 
 `provider_gateway.yaml` defines three aliases behind one OpenAI-compatible endpoint:
 
 | Alias    | Goes to                                             |
 |----------|-----------------------------------------------------|
 | `gpt`    | OpenAI (`openai/gpt-5-mini`)                        |
-| `claude` | Anthropic (`anthropic/claude-sonnet-5-5`)           |
-| `auto`   | Claude first, falls back to OpenAI if Claude errors |
+| `gemini` | Google (`gemini/gemini-3.1-flash-lite`)              |
+| `auto`   | OpenAI first, falls back to Gemini if OpenAI errors |
 
-`claude` and `gpt` also fall back to each other. Edit the `model:` lines to use other models.
+`gemini` and `gpt` also fall back to each other. Edit the `model:` lines to use other models.
 Set one or both keys (silently, as above) and start the gateway:
 
 ```bash
 read -rsp 'OpenAI API key: ' OPENAI_API_KEY; export OPENAI_API_KEY; echo
-read -rsp 'Anthropic API key: ' ANTHROPIC_API_KEY; export ANTHROPIC_API_KEY; echo
+read -rsp 'Gemini API key: ' GEMINI_API_KEY; export GEMINI_API_KEY; echo
 PYTHON=.venv/bin/python bash start_provider_gateway.sh
 ```
 
@@ -90,9 +90,9 @@ From a second terminal, choose the provider per request:
 
 ```bash
 .venv/bin/python test_provider_gateway.py --provider openai
-.venv/bin/python test_provider_gateway.py --provider claude
+.venv/bin/python test_provider_gateway.py --provider gemini
 .venv/bin/python test_provider_gateway.py --provider auto --prompt 'Explain fallbacks simply'
-.venv/bin/python test_provider_gateway.py --provider claude --mock
+.venv/bin/python test_provider_gateway.py --provider gemini --mock
 ```
 
 The client prints which underlying model answered, so you can see a fallback happen.
