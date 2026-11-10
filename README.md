@@ -67,6 +67,39 @@ The gateway binds to loopback with no client authentication, for local learning.
 Keep it on loopback; shared deployments need authentication and access controls.
 No database is needed for this basic routing example.
 
+## Gateway that picks OpenAI or Claude
+
+`provider_gateway.yaml` defines three aliases behind one OpenAI-compatible endpoint:
+
+| Alias    | Goes to                                             |
+|----------|-----------------------------------------------------|
+| `gpt`    | OpenAI (`openai/gpt-5-mini`)                        |
+| `claude` | Anthropic (`anthropic/claude-sonnet-5-5`)           |
+| `auto`   | Claude first, falls back to OpenAI if Claude errors |
+
+`claude` and `gpt` also fall back to each other. Edit the `model:` lines to use other models.
+Set one or both keys (silently, as above) and start the gateway:
+
+```bash
+read -rsp 'OpenAI API key: ' OPENAI_API_KEY; export OPENAI_API_KEY; echo
+read -rsp 'Anthropic API key: ' ANTHROPIC_API_KEY; export ANTHROPIC_API_KEY; echo
+PYTHON=.venv/bin/python bash start_provider_gateway.sh
+```
+
+From a second terminal, choose the provider per request:
+
+```bash
+.venv/bin/python test_provider_gateway.py --provider openai
+.venv/bin/python test_provider_gateway.py --provider claude
+.venv/bin/python test_provider_gateway.py --provider auto --prompt 'Explain fallbacks simply'
+.venv/bin/python test_provider_gateway.py --provider claude --mock
+```
+
+The client prints which underlying model answered, so you can see a fallback happen.
+`--mock` makes the gateway return a canned reply without calling a provider.
+On Windows, create the venv with `py -3.13 -m venv .venv` and use `.venv/Scripts/python`:
+LiteLLM's dependencies don't ship prebuilt packages for Python 3.15 yet.
+
 If a request reports depleted prepayment credits, add credits to the Gemini
 project in Google AI Studio. LiteLLM may wrap that provider billing error
 in an HTTP 500 response; the gateway client prints a clearer explanation.

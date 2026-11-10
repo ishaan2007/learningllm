@@ -1,0 +1,37 @@
+# LiteLLM gateway that routes to OpenAI or Claude.
+# Clients pick a provider by alias; only the gateway holds the provider keys.
+#
+#   gpt    -> OpenAI
+#   claude -> Anthropic Claude
+#   auto   -> Claude first; falls back to OpenAI if the Claude call fails
+#
+# Change the `model:` lines to any model your keys can access.
+model_list:
+  - model_name: gpt
+    litellm_params:
+      model: openai/gpt-5-mini
+      api_key: os.environ/OPENAI_API_KEY
+      timeout: 60
+
+  - model_name: claude
+    litellm_params:
+      model: anthropic/claude-sonnet-5-5
+      api_key: os.environ/ANTHROPIC_API_KEY
+      timeout: 60
+
+  - model_name: auto
+    litellm_params:
+      model: anthropic/claude-sonnet-5-5
+      api_key: os.environ/ANTHROPIC_API_KEY
+      timeout: 60
+
+litellm_settings:
+  request_timeout: 60
+  num_retries: 0
+  # If the first alias errors (outage, rate limit, missing key), retry on the next one.
+  fallbacks:
+    - auto: [gpt]
+    - claude: [gpt]
+    - gpt: [claude]
+  # Drop OpenAI-only params Claude doesn't accept instead of erroring.
+  drop_params: true
