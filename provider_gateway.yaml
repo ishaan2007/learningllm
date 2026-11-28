@@ -19,6 +19,35 @@ model_list:
       api_key: os.environ/GEMINI_API_KEY
       timeout: 60
 
+  # Embeddings for RAG (POST /v1/embeddings). Same model and size as RAG-Multi-Corpus/rag/ingest.py,
+  # so query vectors match the vectors already stored in pgvector.
+  - model_name: gemini-embedding
+    litellm_params:
+      model: gemini/gemini-embedding-2
+      api_key: os.environ/GEMINI_API_KEY
+      dimensions: 768
+      timeout: 60
+    model_info:
+      mode: embedding
+
+  # Local, free, no quota: nomic-embed-text in the `ollama` Docker container (768d).
+  # Its vectors are NOT comparable to gemini-embedding's; RAG keeps them in a separate table (chunks_local).
+  - model_name: local-embedding
+    litellm_params:
+      model: ollama/nomic-embed-text
+      api_base: http://127.0.0.1:11434
+      timeout: 120
+    model_info:
+      mode: embedding
+
+  # Local chat model: qwen2.5:3b in the same `ollama` container. Free and private, but runs on the CPU (slow).
+  # It deliberately has no fallback, so "local" never quietly sends data to a cloud provider.
+  - model_name: local-chat
+    litellm_params:
+      model: ollama_chat/qwen2.5:3b
+      api_base: http://127.0.0.1:11434
+      timeout: 300
+
   - model_name: auto
     litellm_params:
       model: openai/gpt-5-mini

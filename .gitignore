@@ -2,3 +2,8 @@
 __pycache__/
 .env
 .env.*
+
+# Outputs of rag/embed_query.py and rag/eval_rag.py
+qvec.txt
+query.sql
+eval-report.json

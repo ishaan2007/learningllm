@@ -1,0 +1,43 @@
+{
+  "name": "CloudWay-24 RAG smoke eval",
+  "corpus": "CloudWay-24",
+  "min_pass": 4,
+  "notes": "Questions are adapted from datasets/Dataset categories - queries_01122025.csv. must_include is a list of groups: every group must match, and any one string in a group is enough (case-insensitive). expect_docs is reported as a retrieval check and doesn't affect pass/fail.",
+  "cases": [
+    {
+      "id": "web-checkin-window",
+      "type": "Temporal",
+      "question": "When can I begin and finish web check-in for my CloudWay 24 flight?",
+      "must_include": [["48 hours", "48 hrs", "48-hour"], ["2 hours", "2 hrs", "two hours", "2-hour"]],
+      "expect_docs": ["Web Check-In Guide"]
+    },
+    {
+      "id": "nepal-visa",
+      "type": "Boolean",
+      "question": "Do Indian citizens need a visa to enter Nepal?",
+      "must_include": [["no visa", "not need", "don't need", "do not need", "not required", "visa-free", "visa free", "without a visa"]],
+      "expect_docs": ["Visa and Passport Requirements Asia", "Check Your Visa and Passport Requirements"]
+    },
+    {
+      "id": "armed-forces-discount",
+      "type": "Descriptive",
+      "question": "What discount does CloudWay 24 give to armed forces personnel?",
+      "must_include": [["15%", "15 %", "15 percent"]],
+      "expect_docs": ["Armed Forces Discount Program"]
+    },
+    {
+      "id": "hong-kong-stay",
+      "type": "Temporal",
+      "question": "How long can Indian citizens stay visa-free in Hong Kong?",
+      "must_include": [["14 days", "14-day", "fourteen days"]],
+      "expect_docs": ["Visa and Passport Requirements Asia", "Check Your Visa and Passport Requirements"]
+    },
+    {
+      "id": "unanswerable-ceo",
+      "type": "Grounding",
+      "question": "Who is the CEO of CloudWay 24?",
+      "must_include": [["don't know", "do not know"]],
+      "expect_docs": []
+    }
+  ]
+}
