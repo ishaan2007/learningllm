@@ -1,0 +1,5 @@
+# RAG scripts (the gateway's own dependency is ../requirements.txt).
+psycopg[binary]==3.3.9
+pgvector==0.5.1
+# Only needed by ingest.py / search.py, which call Gemini directly; the eval and ask.py don't use it.
+google-genai==3.6.1
