@@ -33,6 +33,8 @@ jobs:
   eval:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
+    # GEMINI_API_KEY is stored as a secret of this GitHub environment (Settings > Environments > LLMTests).
+    environment: LLMTests
 
     services:
       postgres:
@@ -58,7 +60,7 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: |
           if [ -z "$GEMINI_API_KEY" ]; then
-            echo "::error::Add a GEMINI_API_KEY repository secret (Settings > Secrets and variables > Actions). Pull requests from forks don't receive secrets."
+            echo "::error::Add GEMINI_API_KEY as a secret of the LLMTests environment (Settings > Environments > LLMTests). Pull requests from forks don't receive secrets."
             exit 1
           fi
 

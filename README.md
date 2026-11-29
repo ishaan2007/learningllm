@@ -134,4 +134,4 @@ facts. One question has no answer in the documents and must get "I don't know":
 ```
 
 GitHub Actions (`.github/workflows/rag-eval.yml`) runs the same eval on pull requests, using pgvector and Ollama
-service containers. Add a `GEMINI_API_KEY` repository secret first.
+service containers. It reads `GEMINI_API_KEY` from the `LLMTests` environment's secrets.

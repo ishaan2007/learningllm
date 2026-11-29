@@ -96,7 +96,7 @@ Runs on PRs and pushes to `main` that touch `rag/`, the gateway config or requir
 It uses service containers `pgvector/pgvector:pg17` and `ollama/ollama:0.12.6`, a sparse checkout of the dataset repo
 (CloudWay-24 Markdown only, pinned commit `39071af`), starts the gateway with `start_provider_gateway.sh`, then runs
 `eval_rag.py --ingest`. The results go to the job summary and an `eval-report.json` artifact.
-It needs the **`GEMINI_API_KEY` repository secret**. Pull requests from forks don't get secrets, so they fail at the first step.
+It needs **`GEMINI_API_KEY` as a secret of the `LLMTests` environment** (the job declares `environment: LLMTests`). Pull requests from forks don't get secrets, so they fail at the first step.
 
 ## Gotchas
 
