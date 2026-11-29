@@ -26,5 +26,14 @@ $env:LITELLM_LOCAL_MODEL_COST_MAP = 'True'
 $env:PYTHONUTF8 = '1'
 # The server logs to stderr; with 'Stop', Windows PowerShell 5.1 would treat the first log line as a fatal error.
 $ErrorActionPreference = 'Continue'
-# Local learning only: bind to loopback because authentication is not configured.
-& $python -c 'from litellm import run_server; run_server()' --config provider_gateway.yaml --host 127.0.0.1 --port 4000
+# DATABASE_URL is the RAG scripts' pgvector database. LiteLLM also reads it, as its OWN database for
+# keys and spend tracking, and then crashes on startup because the Prisma client isn't installed.
+# Hide it from the gateway only, and restore it afterwards so this terminal keeps it.
+$savedDbUrl = $env:DATABASE_URL
+Remove-Item Env:DATABASE_URL -ErrorAction SilentlyContinue
+try {
+    # Local learning only: bind to loopback because authentication is not configured.
+    & $python -c 'from litellm import run_server; run_server()' --config provider_gateway.yaml --host 127.0.0.1 --port 4000
+} finally {
+    if ($savedDbUrl) { $env:DATABASE_URL = $savedDbUrl }
+}

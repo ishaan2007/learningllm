@@ -108,4 +108,7 @@ It needs **`GEMINI_API_KEY` as a secret of the `LLMTests` environment** (the job
   `.ps1` script sets `Continue` before starting the server.
 - With the `google-genai` SDK directly, pass each text to `gemini-embedding-2` as its own `types.Content`. A plain list of
   strings returns ONE combined vector. The gateway already sends one request per text.
+- **LiteLLM treats `DATABASE_URL` as its own database** (keys and spend tracking via Prisma), and crashes at startup with
+  `No module named 'prisma'` if that variable is set. The RAG scripts use the same name for pgvector, so both start
+  scripts hide it from the gateway process. Never pass `DATABASE_URL` to the gateway.
 - The gateway has no auth and must stay on loopback.
